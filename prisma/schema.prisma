@@ -1,0 +1,86 @@
+// Cron Job Monitor — database schema
+// Postgres + Prisma. Run `npx prisma migrate dev` after editing.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth ──────────────────────────────────────────────────────────────────
+// Credentials-based auth (email + password). Sessions are JWT, so no Session
+// table is required.
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  monitors     Monitor[]
+}
+
+// ─── Monitors ────────────────────────────────────────────────────────────────
+enum MonitorStatus {
+  waiting // never pinged yet
+  healthy // last ping arrived on time
+  late    // overdue but within nothing-yet vs grace window has passed → alerting
+  down    // significantly overdue
+  paused  // monitoring disabled by the user
+}
+
+model Monitor {
+  id            String        @id @default(cuid())
+  name          String
+  token         String        @unique
+  intervalHours Int           @default(24)
+  graceMins     Int           @default(10)
+  status        MonitorStatus @default(waiting)
+  lastPingAt    DateTime?
+  lastDurationMs Int?
+  // Cooldown tracking so prolonged outages don't spam alerts.
+  lastAlertAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  pings  Ping[]
+  alerts Alert[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Ping {
+  id         String   @id @default(cuid())
+  monitorId  String
+  monitor    Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  receivedAt DateTime @default(now())
+  durationMs Int?
+  source     String? // optional ip / user-agent hint
+
+  @@index([monitorId, receivedAt])
+}
+
+// ─── Alert channels ───────────────────────────────────────────────────────────
+enum AlertChannel {
+  slack
+  email
+}
+
+model Alert {
+  id        String       @id @default(cuid())
+  monitorId String
+  monitor   Monitor      @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  channel   AlertChannel
+  // Slack webhook URL, or destination email address.
+  target    String
+  enabled   Boolean      @default(true)
+  createdAt DateTime     @default(now())
+
+  @@index([monitorId])
+}
