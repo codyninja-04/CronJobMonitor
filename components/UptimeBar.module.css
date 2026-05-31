@@ -1,0 +1,48 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.pct {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  display: flex;
+  gap: 2px;
+  align-items: stretch;
+  height: 34px;
+}
+.seg {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+.seg:hover {
+  transform: scaleY(1.12);
+  filter: brightness(1.25);
+}
+.ok {
+  background: var(--ok);
+  opacity: 0.85;
+}
+.bad {
+  background: var(--bad);
+  opacity: 0.9;
+}
+.idle {
+  background: var(--surface-2);
+}
+
+@media (max-width: 640px) {
+  .bar {
+    height: 28px;
+  }
+}
