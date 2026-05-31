@@ -1,0 +1,98 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.latest {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.statValue {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.area {
+  fill: var(--ok-dim);
+}
+
+.line {
+  stroke: var(--ok);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.p95Line {
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+
+.dot {
+  fill: var(--bg-elev);
+  stroke: var(--ok);
+  stroke-width: 2;
+  transition: r 0.1s ease;
+}
+
+.dot:hover {
+  fill: var(--ok);
+}
+
+.empty {
+  padding: 8px 0;
+}
+
+.empty code {
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .stats {
+    gap: 6px;
+  }
+  .stat {
+    padding: 6px 8px;
+  }
+}
